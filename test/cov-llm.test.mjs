@@ -19,7 +19,8 @@ globalThis.fetch = async (url, opt) => {
   }
   if (u.includes('openrouter')) {
     if (mode.openrouter === 'empty') return json({ choices: [] });
-    if (mode.openrouter === 'loop') return json({ choices: [{ message: { role: 'assistant', content: '', tool_calls: [{ id: 'c' + seen.length, type: 'function', function: { name: 'lookup', arguments: '{bad json' } }] } }] });
+    if (mode.openrouter === 'loop' && !body.tools) return json({ choices: [{ message: { role: 'assistant', content: 'Wrapped up.' } }] });
+    if (mode.openrouter === 'loop') return json({ choices: [{ message: { role: 'assistant', content: '', tool_calls: [{ id: 'c' + seen.length, type: 'function', function: { name: 'lookup', arguments: '{}' } }] } }] });
     return json(toolRound || !body.tools ? { choices: [{ message: { role: 'assistant', content: 'OpenRouter answer <tool_call>{"x":1}</tool_call>' } }], usage: { prompt_tokens: 3, completion_tokens: 4, cost: 0.001 } } : { choices: [{ message: { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'lookup', arguments: '{"q":"y"}' } }] } }] });
   }
   if (u.includes('bedrock')) {

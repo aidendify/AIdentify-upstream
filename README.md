@@ -248,7 +248,9 @@ Everything can be set in `.env` (copy of [`.env.example`](.env.example), which d
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Anthropic key and model |
 | `AI_PROVIDER` | which provider to try first when several keys are set |
 | `OPENAI_API_KEY`, `XAI_API_KEY`, `GOOGLE_AI_API_KEY`, `OLLAMA_BASE_URL` | more providers (each with `_MODEL` and `_BASE_URL`) |
-| `AI_MODEL_CHEAP`, `AI_MODEL_STRONG`, `AI_FALLBACKS` | model routing and fallbacks |
+| `AI_MODEL_CHEAP`, `AI_MODEL_STRONG`, `AI_FALLBACKS` | model routing and fallbacks. Calls without a tier use the cheap model |
+| `AI_FALLBACKS_CHEAP`, `AI_FALLBACKS_STRONG` | fallback models for each tier, as `provider:model`. An empty tier list uses `AI_FALLBACKS`. With `AI_FALLBACKS_CHEAP` set, cheap calls never fall back to the provider default model |
+| `AI_ALLOW_AGENT_MODELS` | set to `1` to honor saved per-agent models and tiers on the platform key. By default Chief of Staff and all agents use the cheap model. Customers using their own AI key keep their model choices |
 | `SPEND_CAP_MONTH_USD`, `SPEND_CAP_ACTION` | monthly cap on estimated spend (`block` or `warn`) |
 | `SETTINGS_OWNERS` | extra emails allowed to open `/settings` |
 | `SESSION_SECRET` | long random text that signs sessions and encrypts connector credentials |

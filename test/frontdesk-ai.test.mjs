@@ -105,7 +105,7 @@ test('the prompt carries the business facts, booking link and recent conversatio
     assert.match(echo, /"name":"Launch Test Dental"/);
     assert.match(echo, /Check-up, Scaling/);
     assert.match(echo, /Hyderabad/);
-    assert.match(echo, /"booking_link":"https:\/\/app\.example\.test\/book\//);
+    assert.match(echo, /"booking_link":"\n\nhttps:\/\/app\.example\.test\/book\//);
     assert.match(echo, /visitor: Hi, what do you do\?/);
     
     assert.equal((echo.match(/And on Saturday/g) || []).length, 1, 'current message is not repeated in the history');
@@ -145,6 +145,11 @@ test('the model is told that the booking link only requests a visit', () => {
   assert.match(system, /If no hours are given, say the team will confirm/);
 });
 
+// Mock echo replies contain JSON; website chat places links on separate lines.
+function echoedBusiness(body) {
+  return JSON.parse(body.slice(5).split('\n').join('')).business;
+}
+
 test('only owner-saved opening hours and booking availability reach the model', async () => {
   const s = await startServer({ ...MOCK, WIDGET_RATE_MAX: '100' });
   try {
@@ -155,7 +160,7 @@ test('only owner-saved opening hours and booking availability reach the model', 
       await send(s, token, v, '[[mock:fd_echo]] Do you have an appointment free this Saturday morning?');
       const { draft } = await draftFor(s, tok, v);
       assert.match(draft.body, /^ECHO /);
-      return JSON.parse(draft.body.slice(5)).business;
+      return echoedBusiness(draft.body);
     };
     const initial = (await s.api('/api/frontdesk', undefined, tok)).d.availability;
     assert.deepEqual(initial.days, [1, 2, 3, 4, 5]);
@@ -189,7 +194,7 @@ test('only owner-saved opening hours and booking availability reach the model', 
 
     const other = await setup(s, 'fd-hours-other@example.com', { faqs: [] });
     await send(s, other.token, 'visitorHOther', '[[mock:fd_echo]] Are you open on Sunday?');
-    const otherFacts = JSON.parse((await draftFor(s, other.tok, 'visitorHOther')).draft.body.slice(5)).business;
+    const otherFacts = echoedBusiness((await draftFor(s, other.tok, 'visitorHOther')).draft.body);
     assert.equal(otherFacts.hours, undefined, 'another account does not receive these hours');
   } finally { await s.stop(); }
 });

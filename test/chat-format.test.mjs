@@ -81,7 +81,7 @@ test('website chat replies that arrive as dense text are split without changing 
     'Start free at\n\nhttps://app.aidentify.site/signup\n\nWhat kind of business do you run?');
   const formatted = 'Here is what we offer:\n\n- CRM\n- Chat\n- Funnels\n\nhttps://app.aidentify.site/signup';
   assert.equal(formatFrontDeskReply(formatted), formatted);
-  assert.equal(formatFrontDeskReply('We open at 9.30 am. Book here: https://example.com/book'), 'We open at 9.30 am. Book here: https://example.com/book');
+  assert.equal(formatFrontDeskReply('We open at 9.30 am. Book here: https://example.com/book'), ['We open at 9.30 am. Book here:', 'https://example.com/book'].join('\n\n'));
 });
 
 test('the mobile chat widget displays formatted replies safely', { skip: (!EXE || !pw) && 'no browser', timeout: 60000 }, async () => {

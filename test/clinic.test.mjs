@@ -47,9 +47,11 @@ test('recovered this month counts bookings, referrals, reactivated customers and
 
 test('corner chat renders markdown without raw stars', () => {
   const src = fs.readFileSync(path.join(ROOT, 'clinic.html'), 'utf8');
-  const chatMd = new Function(src.match(/function chatMd\(raw\) \{[\s\S]*?\n\}/)[0] + '\nreturn chatMd;')();
+  const renderer = src.slice(src.indexOf('function renderChatMessage('), src.indexOf('\nfunction chatMd(raw) {'));
+  const chatMd = new Function(renderer + '\n' + src.match(/function chatMd\(raw\) \{[\s\S]*?\n\}/)[0] + '\nreturn chatMd;')();
   assert.equal(chatMd('See **bold** and <script>'), 'See <strong>bold</strong> and &lt;script&gt;');
   assert.equal(chatMd('use `wa.me` only'), 'use <code>wa.me</code> only');
+  assert.equal(chatMd('**Use `wa.me`** now'), '<strong>Use <code>wa.me</code></strong> now');
   assert.doesNotMatch(chatMd('**patients** last 2 months'), /\*\*/);
   assert.match(src, /m\.r==='a'\?chatMd\(m\.t\):esc\(m\.t\)/);
 });

@@ -220,7 +220,14 @@ select[aria-busy="true"] { cursor:progress; }
 .chat { position:fixed; right:20px; bottom:72px; width:min(360px, calc(100vw - 32px)); height:460px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,0.48); display:flex; flex-direction:column; z-index:5; }
 .chat header { padding:12px 14px; border-bottom:1px solid var(--line); font-weight:650; }
 .chat .log { flex:1; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
-.bubble { border-radius:12px; padding:8px 10px; max-width:95%; white-space:pre-wrap; }
+.bubble { border-radius:12px; padding:12px 14px; max-width:95%; white-space:pre-wrap; line-height:1.5; overflow-wrap:anywhere; }
+.bubble.a { white-space:normal; }
+.bubble.a p, .bubble.a ul, .bubble.a ol { margin:0 0 10px; }
+.bubble.a ul, .bubble.a ol { padding-left:22px; }
+.bubble.a li { margin:0 0 5px; }
+.bubble.a li:last-child { margin-bottom:0; }
+.bubble.a > :last-child { margin-bottom:0; }
+.bubble.a a { color:inherit; text-decoration:underline; overflow-wrap:anywhere; word-break:break-word; }
 .bubble.u { align-self:flex-end; background:var(--soft); }
 .bubble.a { align-self:flex-start; background:rgba(247,235,221,.045); }
 .chat form { display:flex; gap:6px; padding:10px; border-top:1px solid var(--line); }
@@ -652,13 +659,169 @@ const rnd01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; // 
   if (/[?&]bot=1(&|$)/.test(location.search)) location.replace('/app' + location.search + location.hash);
 })();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
-function chatMd(raw) {
-  const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
-  let s = escHtml(raw);
-  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-  return s;
+function renderChatMessage(input, options) {
+  var extended = Boolean(options && options.extended);
+  var inlineOnly = Boolean(options && options.inlineSingle);
+  var escape = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var decode = function (s) {
+    return s.replace(/&(?:amp|lt|gt|quot|#39);/g, function (e) {
+      return { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[e];
+    });
+  };
+  var safe = escape(input).replace(/\r\n?/g, '\n');
+
+  function trimUrl(url) {
+    var round = 0, square = 0;
+    for (var k = 0; k < url.length; k++) {
+      var ch = url.charAt(k);
+      if (ch === '(') round++;
+      else if (ch === ')') round--;
+      else if (ch === '[') square++;
+      else if (ch === ']') square--;
+    }
+    var end = url.length;
+    while (end > 0) {
+      var c = url.charAt(end - 1);
+      if (/[.,!?;:*_}\u2019\u201d\u2026\u0964]/.test(c)) { end--; continue; }
+      if (c === ')' && round < 0) { round++; end--; continue; }
+      if (c === ']' && square < 0) { square++; end--; continue; }
+      break;
+    }
+    return url.slice(0, end);
+  }
+
+  // Bold is recognised in the escaped line, then split into pieces. URLs are recognised on the
+  // decoded text of each piece only to find boundaries; every output piece is escaped again.
+  function links(escaped) {
+    var text = decode(escaped);
+    var re = /https?:\/\/[^\s"<>'\x60]+/gi;
+    var out = '', last = 0, m;
+    while ((m = re.exec(text))) {
+      var i = m.index;
+      if (i > 0 && /[A-Za-z0-9_\/@:-]/.test(text.charAt(i - 1))) continue;
+      var rawUrl = m[0];
+      if (codeMarker && rawUrl.indexOf(codeMarker) >= 0) rawUrl = rawUrl.slice(0, rawUrl.indexOf(codeMarker));
+      if (!rawUrl) continue;
+      var url = trimUrl(rawUrl);
+      var decodedUrl;
+      try {
+        decodedUrl = new URL(url);
+      } catch (e) { continue; }
+      if (decodedUrl.protocol !== 'http:' && decodedUrl.protocol !== 'https:') continue;
+      out += styled(escape(text.slice(last, i)));
+      out += '<a href="' + escape(decodedUrl.href) + '" target="_blank" rel="noopener noreferrer">' + escape(url) + '</a>';
+      last = i + url.length;
+    }
+    return out + styled(escape(text.slice(last)));
+  }
+
+  function styled(escaped) {
+    if (!options || !options.italics) return escaped;
+    return escaped.replace(/(^|[^*\w])\*(?![\s*])([^*\n]+?)\*(?!\*)/g, '$1<i>$2</i>');
+  }
+
+  function plain(escaped, inBold) {
+    if (inBold) return links(escaped);
+    var out = '', at = 0;
+    while (at < escaped.length) {
+      var start = escaped.indexOf('**', at);
+      if (start < 0) break;
+      var end = escaped.indexOf('**', start + 2);
+      if (end < 0) break;
+      var inner = escaped.slice(start + 2, end);
+      if (inner.trim()) {
+        out += links(escaped.slice(at, start)) + '<strong>' + links(inner) + '</strong>';
+        at = end + 2;
+      } else {
+        out += links(escaped.slice(at, end));
+        at = end;
+      }
+    }
+    return out + links(escaped.slice(at));
+  }
+
+  var codeMarker = '';
+  function inline(escaped) {
+    if (!extended || escaped.indexOf('\x60') < 0) return plain(escaped, false);
+    var used = new Set(Array.from(escaped));
+    var n = 0xE000;
+    while (used.has(String.fromCharCode(n))) n++;
+    codeMarker = String.fromCharCode(n);
+    var codes = [], masked = '', at = 0;
+    while (at < escaped.length) {
+      var start = escaped.indexOf('\x60', at);
+      if (start < 0) break;
+      var end = escaped.indexOf('\x60', start + 1);
+      if (end < 0) break;
+      if (end > start + 1) {
+        masked += escaped.slice(at, start) + codeMarker + codes.length + codeMarker;
+        codes.push('<code>' + escaped.slice(start + 1, end) + '</code>');
+        at = end + 1;
+      } else {
+        masked += escaped.slice(at, start + 1);
+        at = start + 1;
+      }
+    }
+    masked += escaped.slice(at);
+    var result = plain(masked, false);
+    var parts = result.split(codeMarker);
+    codeMarker = '';
+    var out = parts[0];
+    for (var i = 1; i < parts.length; i += 2) out += codes[Number(parts[i])] + (parts[i + 1] || '');
+    return out;
+  }
+
+  function items(line) {
+    var m;
+    if ((m = line.match(/^\s*- (.*)$/))) return { type: 'ul', text: m[1] };
+    if (extended && (m = line.match(/^\s*[*•]\s(.*)$/))) return { type: 'ul', text: m[1] };
+    if (extended && (m = line.match(/^\s*(\d+)[.)]\s(.*)$/))) return { type: 'ol', text: m[2], start: Number(m[1]) };
+    return null;
+  }
+
+  var lines = safe.split('\n');
+  if (!safe.trim()) return '';
+  var nonEmpty = lines.filter(function (l) { return l.trim(); });
+  if (inlineOnly && nonEmpty.length === 1 && !items(nonEmpty[0]) && !/^#{1,4}\s/.test(nonEmpty[0])) return inline(nonEmpty[0]);
+
+  var html = '', para = [], list = null;
+  function closePara() {
+    if (para.length) { html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; }
+  }
+  function closeList() {
+    if (list) { html += '</' + list + '>'; list = null; }
+  }
+  for (var n = 0; n < lines.length; n++) {
+    var line = lines[n], item, heading;
+    if (!line.trim()) { closePara(); closeList(); continue; }
+    if ((item = items(line))) {
+      closePara();
+      if (list !== item.type) {
+        closeList();
+        html += item.type === 'ol' && item.start > 1 ? '<ol start="' + Number(item.start) + '">' : '<' + item.type + '>';
+        list = item.type;
+      }
+      html += '<li>' + inline(item.text) + '</li>';
+    } else if (extended && (heading = line.match(/^#{1,4}\s(.*)$/))) {
+      closePara(); closeList();
+      html += '<h4>' + inline(heading[1].trim()) + '</h4>';
+    } else {
+      closeList();
+      para.push(line);
+    }
+  }
+  closePara(); closeList();
+  return html;
 }
+
+function chatMd(raw) {
+  return renderChatMessage(raw,{extended:true,inlineSingle:true});
+}
+
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 const when = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Date(t).toLocaleString('en-IN', { timeZone:'Asia/Kolkata', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); };
 const dayKey = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(t)); };

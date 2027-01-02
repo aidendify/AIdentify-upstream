@@ -142,15 +142,18 @@ test('the widget turns HTTP and HTTPS URLs into safe links, including live repli
     assert.deepEqual(got[0].links, [link('https://app.example.test/book/abc?x=1&y=2')]);
     assert.deepEqual(got[1].links, [link('http://example.com/info'), link('https://en.wikipedia.org/wiki/Foo_(bar)')]);
     assert.deepEqual(got[2].links, []);
-    assert.deepEqual(got[2].tags, []);
+    assert.deepEqual(got[2].tags, ['P']);
+    assert.equal(await bubbles.nth(2).locator('img, script').count(), 0);
 
     const live = { id: '4', dir: 'out', body: 'Live reply:\nHTTPS://example.org/path?q=<script>window.__xss=1<\/script>' };
     messages.push(live);
     await page.waitForFunction(() => document.querySelector('[data-aidentify-chat]').shadowRoot.querySelectorAll('.m').length === 4, null, { timeout: 25000 });
     got = await read();
-    assert.equal(got[3].text, live.body);
+    assert.equal(got[3].text, live.body.replace('\n', ''));
+    assert.equal(await bubbles.nth(3).locator('p > br').count(), 1);
     assert.deepEqual(got[3].links, [link('HTTPS://example.org/path?q=')]);
-    assert.deepEqual(got[3].tags, ['A']);
+    assert.deepEqual(got[3].tags, ['P']);
+    assert.equal(await bubbles.nth(3).locator('p > a').count(), 1);
 
     await page.reload();
     await bubbles.nth(3).waitFor({ state: 'attached' });

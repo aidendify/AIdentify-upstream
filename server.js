@@ -96,7 +96,7 @@ async function serve(req, res) {
       return send(res, 200, await fs.readFile(path.join(dir, 'home.html'), 'utf8'), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/app' || url.pathname === '/app.html')) {
-      // "/" is the public home page (home.html); Sign in opens /Aesthetic (each account then goes to its own industry page). The workplace app lives at /app; Bot Mode frames it with ?bot=1.
+      // "/" is the public home page (home.html); Sign in opens /login (each account then goes to its own industry page). The workplace app lives at /app; Bot Mode frames it with ?bot=1.
       const workplace = url.pathname.startsWith('/app') || url.searchParams.get('bot') === '1';
       const home = process.env.AIDENTIFY_SITE === 'landing' && !workplace ? 'landing-v2.html' : workplace ? 'index.html' : 'home.html';
       let html = await fs.readFile(path.join(dir, home), 'utf8');
@@ -106,7 +106,15 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/signup' || url.pathname === '/signup/')) { // generic sign-up: the visitor chooses their business type
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic.html')), 'text/html; charset=utf-8');
     }
-    { const to = { '/login': '/Aesthetic', '/signin': '/Aesthetic', '/start': '/Aesthetic', '/register': '/signup', '/register/': '/signup', '/forgot-password': '/Aesthetic#forgot', '/reset-password': '/Aesthetic#forgot', '/privacy-policy': '/privacy', '/delete-data': '/data-deletion' }[url.pathname]; // one sign-in screen
+    if ((req.method === 'GET' || req.method === 'HEAD') && /^\/aesthetic(?:\.html)?\/*$/i.test(url.pathname)) { // old sign-in and aesthetic clinic URL
+      // Browsers keep the original #fragment when the redirect has none.
+      res.writeHead(301, { Location: '/login' + url.search, 'Cache-Control': 'no-store' }); return res.end();
+    }
+    if (req.method === 'GET' && url.pathname === '/login') {
+      const html = await fs.readFile(path.join(dir, 'clinic.html'), 'utf8');
+      return send(res, 200, html.replace('<title>AIdentify · Clinic team</title>', '<title>Sign in | AIdentify</title>'), 'text/html; charset=utf-8');
+    }
+    { const to = { '/login/': '/login', '/signin': '/login', '/start': '/login', '/register': '/signup', '/register/': '/signup', '/forgot-password': '/login#forgot', '/reset-password': '/login#forgot', '/privacy-policy': '/privacy', '/delete-data': '/data-deletion' }[url.pathname]; // one sign-in screen
       if (req.method === 'GET' && to) {
         const tracking = new URLSearchParams();
         for (const [k, v] of url.searchParams) if (/^utm_[a-z0-9_]+$/i.test(k)) tracking.append(k, v);

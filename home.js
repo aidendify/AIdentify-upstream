@@ -1,5 +1,5 @@
 // AIdentify landing (v2.15.11): chat composer, agent chips, "/" menu, sign-up sheet and pricing.
-// Sign-up stays on this site: Google opens /api/auth/google/start, email opens the create-account screen at /Aesthetic#signup
+// Sign-up stays on this site: Google opens /api/auth/google/start, email opens the create-account screen at /login#signup
 // with the email filled in (passed through sessionStorage, never sent anywhere from this page).
 (() => {
   // Plans: the four on the pricing card. Prices are per month, excluding GST; the GST price is shown under each. The same numbers are
@@ -34,7 +34,7 @@
     { text: 'I run a tuition centre. Answer parents\' questions and share fee details.' },
     { text: 'I do home repairs. Quote customers on WhatsApp and send invoices.' },
   ];
-  const SIGNUP_URL = '/Aesthetic#signup';
+  const SIGNUP_URL = '/login#signup';
 
   const $ = (id) => document.getElementById(id);
   const ta = $('prompt'), send = $('send'), card = $('card'), palette = $('palette'), cmdBtn = $('cmd-btn');
@@ -200,7 +200,7 @@
   }
   PLANS.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'plan' + (p.popular ? ' pop' : ''); d.style.setProperty('--i', i);
-    d.innerHTML = (p.popular ? '<span class="ring" aria-hidden="true"></span><span class="tag">Most popular</span>' : '') + '<h3></h3><p class="tagline"></p><div class="price"></div><p class="gst"></p><p class="cred"></p><a class="go" href="/Aesthetic#signup" data-start></a><ul></ul>';
+    d.innerHTML = (p.popular ? '<span class="ring" aria-hidden="true"></span><span class="tag">Most popular</span>' : '') + '<h3></h3><p class="tagline"></p><div class="price"></div><p class="gst"></p><p class="cred"></p><a class="go" href="/login#signup" data-start></a><ul></ul>';
     d.querySelector('h3').textContent = p.name; d.querySelector('.tagline').textContent = p.tagline; d.querySelector('.gst').textContent = p.gst;
     const pr = d.querySelector('.price');
     if (p.from) { const f = document.createElement('span'); f.className = 'from'; f.textContent = p.from; pr.appendChild(f); }

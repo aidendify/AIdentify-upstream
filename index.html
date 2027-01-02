@@ -1567,7 +1567,7 @@ function signOut(){
   const tok=SYNC.token;
   if(tok)fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
   LS.del('as_tok');SYNC.signout();ST.del('as_session');user=null;$('#userPop').classList.add('hide');tab='Dashboard';
-  $('#aPass').value='';if(!botMode&&location.protocol!=='file:'){location.replace('/Aesthetic');return}renderStatic();showAuth();say('Signed out');
+  $('#aPass').value='';if(!botMode&&location.protocol!=='file:'){location.replace('/login');return}renderStatic();showAuth();say('Signed out');
 }
 function setMode(m){
   mode=m;const up=m==='up';
@@ -1711,7 +1711,7 @@ $('#authForm').onsubmit=async e=>{
   if(await SYNC.mode()==='server'){
     const hp=new URLSearchParams(location.hash.slice(1));
     // one sign-in page for the whole app: "/" (sign in, create account, forgot/reset password). Bot Mode frames sign in by token.
-    if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/Aesthetic'+location.hash);return}
+    if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/login'+location.hash);return}
     if(/^#(signup|forgot)$/.test(location.hash)&&!LS.get('as_tok')){const m=location.hash==='#signup'?'up':'fp';history.replaceState(null,'',location.pathname+location.search);showAuth();setMode(m);return}
     if(hp.get('as_reset')){resetTok=hp.get('as_reset');history.replaceState(null,'',location.pathname+location.search);LS.del('as_tok');showAuth();setStep(5);return}
     if(hp.get('as_autherr')){history.replaceState(null,'',location.pathname+location.search);LS.del('as_tok');showAuth();err(hp.get('as_autherr'));return}
@@ -1725,7 +1725,7 @@ $('#authForm').onsubmit=async e=>{
       try{const me=await SYNC.api('/api/auth/me'); if(me&&me.user){enter(sessionUser(me.user));return}}catch(x){}
       if(users[em]){enter(sessionUser(Object.assign({email:em}, users[em])));return}
     }
-    LS.del('as_tok');if(!botMode){location.replace('/Aesthetic');return}showAuth();
+    LS.del('as_tok');if(!botMode){location.replace('/login');return}showAuth();
     return;
   }
   // Browser-only mode has no built-in staff accounts and no default passwords. Older ones keep their role name up to date.

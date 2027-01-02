@@ -209,10 +209,13 @@ test('/signup serves a generic page and preserves UTMs through redirects into th
     assert.equal(reg.status, 302);
     assert.equal(reg.headers.get('location'), '/signup?' + qs);
     const login = await fetch(s.base + '/login?' + qs, { redirect: 'manual' });
-    assert.equal(login.headers.get('location'), '/Aesthetic?' + qs);
+    assert.equal(login.status, 200);
+    assert.equal(login.headers.get('location'), null);
     const forgot = await fetch(s.base + '/forgot-password?' + qs, { redirect: 'manual' });
-    assert.equal(forgot.headers.get('location'), '/Aesthetic?' + qs + '#forgot');
-    assert.equal((await fetch(s.base + '/Aesthetic', { redirect: 'manual' })).status, 200);
+    assert.equal(forgot.headers.get('location'), '/login?' + qs + '#forgot');
+    const legacy = await fetch(s.base + '/Aesthetic?' + qs, { redirect: 'manual' });
+    assert.equal(legacy.status, 301);
+    assert.equal(legacy.headers.get('location'), '/login?' + qs);
 
     const vercel = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
     assert.ok(!vercel.redirects.some((r) => r.source === '/signup'));
@@ -246,7 +249,7 @@ test('/signup serves a generic page and preserves UTMs through redirects into th
 const EXE = [process.env.BROWSER_EXECUTABLE, '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '/usr/bin/google-chrome'].find((p) => p && fs.existsSync(p));
 let pw = null; try { pw = await import('playwright'); } catch { /* not installed */ }
 
-test('browser: generic /signup offers a business choice, keeps UTMs, and /Aesthetic remains vertical-specific', { skip: (!EXE || !pw) && 'no browser' }, async () => {
+test('browser: generic /signup offers a business choice, keeps UTMs, and /demo/aesthetic remains vertical-specific', { skip: (!EXE || !pw) && 'no browser' }, async () => {
   const s = await startServer(ENV);
   let browser;
   try {
@@ -258,7 +261,7 @@ test('browser: generic /signup offers a business choice, keeps UTMs, and /Aesthe
     page.on('pageerror', (e) => errors.push(e.message));
 
     // A previous visit to a vertical page in the same tab must not carry its industry into /signup.
-    await page.goto(s.base + '/Aesthetic#signup');
+    await page.goto(s.base + '/demo/aesthetic#signup');
     await page.waitForSelector('form[data-act="auth"] input[name="name"]');
     assert.match(await page.locator('.landing').innerText(), /Skin, hair and aesthetic clinic/);
 

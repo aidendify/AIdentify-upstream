@@ -865,12 +865,13 @@ const signupQuery = () => { const q = new URLSearchParams(signupTracking).toStri
 let signupIndustry = '';
 try {
   if (GENERIC_SIGNUP) { sessionStorage.removeItem('aaas_link'); mode = 'create'; document.title = 'AIdentify · Create your account'; }
+  else if (/^\/login\/?$/i.test(location.pathname)) { sessionStorage.removeItem('aaas_link'); document.title = 'Sign in | AIdentify'; }
   else if (!ON_ROOT) sessionStorage.setItem('aaas_link', START_PATH);
   else sessionStorage.removeItem('aaas_link');
 } catch (e) { if (GENERIC_SIGNUP) mode = 'create'; }
 function toRoot() {
   if (GENERIC_SIGNUP) { const p = '/signup' + signupQuery(); if (location.pathname + location.search !== p || location.hash) history.replaceState(null, '', p); return; }
-  if (location.pathname !== '/Aesthetic' || location.hash) history.replaceState(null, '', '/Aesthetic' + (location.search && new URLSearchParams(location.search).toString() ? location.search : ''));
+  if (location.pathname !== '/login' || location.hash) history.replaceState(null, '', '/login' + (location.search && new URLSearchParams(location.search).toString() ? location.search : ''));
 }
 // the industry of the link this tab came in on (signed-out sign-in page, and "For this link" on the industry picker)
 function entryPack() { let l = ''; try { l = (sessionStorage.getItem('aaas_link') || '').toLowerCase(); } catch (e) {} return l ? ((state && state.packs) || meta.packs || []).find((p) => p.path && p.path.toLowerCase() === l) : null; }
@@ -994,9 +995,9 @@ const OB_FIELDS = ['industry', 'businessType', 'biz', 'hasWeb', 'web', 'location
 const OB_GOALS = ['New customers', 'Repeat customers', 'More reviews'];
 let ob = null; // { v: answers, busy, filling, found: { field: where it was read }, entered }
 function onbReset() { ob = null; try { sessionStorage.removeItem(OB_KEY); } catch (e) {} }
-// Chief only guesses the industry when the person came in on an industry page of their own (/Realestate, /clinic, …). /Aesthetic is the
+// Chief only guesses the industry when the person came in on an industry page of their own (/Realestate, /clinic, …). /login is the
 // door every sign-in and sign-up link uses (the landing page, password reset, Google), so it says nothing about what the person runs.
-const SIGN_IN_DOOR = '/aesthetic';
+const SIGN_IN_DOOR = '/login';
 function onbPackHint() { const ep = entryPack(); return ep && ep.id !== 'other' && String(ep.path || '').toLowerCase() !== SIGN_IN_DOOR ? ep.id : ''; }
 function onbLoad() {
   if (ob) return ob;
@@ -3196,6 +3197,7 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
+  if (!token && /^\/login\/?$/i.test(location.pathname)) document.title = 'Sign in | AIdentify';
   let body = '';
   if (!token) body = loginView();
   else if (!state) body = '<div class="auth"><div class="panel"><p class="sub">Loading…</p></div></div>';
@@ -3521,7 +3523,7 @@ async function act(name, el) {
     }
     if (name === 'go') { if (el.dataset.screen === 'setup') wiz = el.dataset.wiz || 1; if (el.dataset.f) { leadFilter = el.dataset.f; if (el.dataset.f === 'open') enqFilter = 'open'; } /* a Dashboard tile opens its own list */ botMode = false; advanced = true; writeAdvanced(true); go(el.dataset.screen, el.dataset.tab); if (['dash', 'approvals'].includes(el.dataset.screen)) await reload(); return; }
     if (name === 'chat-toggle') { chatOpen = !chatOpen; render(); return; }
-    if (name === 'logout') { profileLive = null; onbReset(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.removeItem('aaas_tabs'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
+    if (name === 'logout') { profileLive = null; onbReset(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.removeItem('aaas_tabs'); if (state && state.role === 'aesthetic') sessionStorage.removeItem('aaas_link'); else sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', state && state.role === 'aesthetic' ? '/login' : (state && state.rolePath) || '/clinic'); document.title = state && state.role === 'aesthetic' ? 'Sign in | AIdentify' : 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
     if (name === 'auth') {
       const f = Object.fromEntries(new FormData(el).entries());
       if (mode === 'create') {
@@ -3916,7 +3918,8 @@ root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches &
   if (location.hash === '#forgot') { mode = 'forgot'; token = ''; history.replaceState(null, '', location.pathname); } // this tab shows the form even if another tab is signed in
   if (hash.get('as_reset')) { resetTok = hash.get('as_reset'); mode = 'reset'; token = ''; localStorage.removeItem('aaas_clinic_token'); history.replaceState(null, '', location.pathname); }
   try { meta = await (await fetch('/api/clinic/meta')).json(); } catch { /* offline */ }
-  if (!token) { const ep = entryPack(); if (ep) { if (location.pathname !== ep.path || location.hash) history.replaceState(null, '', ep.path + (Object.keys(signupTracking).length ? signupQuery() : '')); document.title = 'AIdentify · ' + ep.title; } else toRoot(); }
+  if (!token && /^\/login\/?$/i.test(location.pathname)) { toRoot(); document.title = 'Sign in | AIdentify'; }
+  else if (!token) { const ep = entryPack(); if (ep) { if (location.pathname !== ep.path || location.hash) history.replaceState(null, '', ep.path + (Object.keys(signupTracking).length ? signupQuery() : '')); document.title = 'AIdentify · ' + ep.title; } else toRoot(); }
   const liveCredits = () => { if (document.visibilityState === 'visible') loadCredits(); }; // the meter follows spending made anywhere (Chief's frame, another tab)
   setInterval(liveCredits, 20000); document.addEventListener('visibilitychange', liveCredits);
   window.addEventListener('message', (e) => {

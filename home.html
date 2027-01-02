@@ -13,11 +13,11 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <script>
-// Sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) now open the sign-in page at /Aesthetic.
+// Sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) now open the sign-in page at /login.
 (function () {
   var h = location.hash || '', q = location.search || '';
   if (/[?&]bot=1(&|$)/.test(q)) { location.replace('/app' + q + h); return; }
-  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/Aesthetic' + h);
+  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/login' + h);
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,8 +50,8 @@
     <nav class="nav-links" aria-label="Page">
       <a href="#how" class="hide-sm">How it works</a>
       <a href="#pricing" class="hide-sm">Pricing</a>
-      <a href="/Aesthetic" class="hide-sm">Sign in</a>
-      <a href="/Aesthetic#signup" data-start class="btn-dark">Get started</a>
+      <a href="/login" class="hide-sm">Sign in</a>
+      <a href="/login#signup" data-start class="btn-dark">Get started</a>
     </nav>
   </div>
 </header>
@@ -62,7 +62,7 @@
     <div class="glows" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
     <div class="horizon" aria-hidden="true"></div>
 
-    <a class="eyebrow" href="/Aesthetic#signup" data-start>AI agents for your business <svg class="i"><use href="#i-chev"/></svg></a>
+    <a class="eyebrow" href="/login#signup" data-start>AI agents for your business <svg class="i"><use href="#i-chev"/></svg></a>
     <h1 id="hero-title">Hire an AI team.</h1>
     <p class="sub">Describe your business. AIdentify builds the agents that reply, follow up and get you paid. You approve every message.</p>
 
@@ -181,7 +181,7 @@
               <div class="save"><dt>You could save every year</dt><dd id="c-save">&nbsp;</dd></div>
             </dl>
             <p class="foot" id="c-note" style="margin:0 0 12px"></p>
-            <a class="btn-dark" href="/Aesthetic#signup" data-start>Start free</a>
+            <a class="btn-dark" href="/login#signup" data-start>Start free</a>
           </div>
         </div>
         <p class="foot">Starting numbers are rough monthly prices. Edit them to match what you actually pay.</p>
@@ -266,7 +266,7 @@
         <h2 class="big" id="cta-title">Your next customer is <span class="dim">searching right now.</span></h2>
         <p class="lede">Free to start. No card needed.</p>
         <div class="cta-row">
-          <a class="btn-dark" href="/Aesthetic#signup" data-start>Get started</a>
+          <a class="btn-dark" href="/login#signup" data-start>Get started</a>
         </div>
       </section>
     </div>
@@ -275,7 +275,7 @@
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2027 AIdentify by IntelligenzIT · Hyderabad, India</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/data-deletion">Delete data</a><a href="/white-label">White Label</a><a href="/Aesthetic">Sign in</a></span></div>
+  <div class="wrap"><span>© 2027 AIdentify by IntelligenzIT · Hyderabad, India</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/data-deletion">Delete data</a><a href="/white-label">White Label</a><a href="/login">Sign in</a></span></div>
 </footer>
 
 <div class="thinking" id="thinking" hidden role="status"><span class="who">AI</span><span>Setting up your agent</span><span class="dots"><i></i><i></i><i></i></span></div>
@@ -295,7 +295,7 @@
       <button class="btn-dark" type="submit">Create account and start</button>
       <p class="msg" id="s-msg" role="status" aria-live="polite"></p>
     </form>
-    <p class="legal">Free to start. No card needed. Already have an account? <a href="/Aesthetic">Sign in</a></p>
+    <p class="legal">Free to start. No card needed. Already have an account? <a href="/login">Sign in</a></p>
   </div>
 </div>
 

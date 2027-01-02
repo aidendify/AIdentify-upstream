@@ -152,12 +152,12 @@ test('the server never trusts the page: a bad website sent straight to /api/clin
   } finally { await s.stop(); }
 });
 
-test('the shared sign-in door (/Aesthetic, used by every sign-in and sign-up link) never makes Chief guess an industry; a real industry page still does', () => {
+test('the shared sign-in door (/login, used by every sign-in and sign-up link) never makes Chief guess an industry; a real industry page still does', () => {
   const html = fs.readFileSync(path.join(ROOT, 'clinic.html'), 'utf8');
-  assert.match(html, /const SIGN_IN_DOOR = '\/aesthetic'/);
+  assert.match(html, /const SIGN_IN_DOOR = '\/login'/);
   assert.match(html, /function onbPackHint\(\) \{[^\n]*ep\.id !== 'other' && String\(ep\.path \|\| ''\)\.toLowerCase\(\) !== SIGN_IN_DOOR \? ep\.id : ''/);
   // every link on the landing page still goes to that same door, so this one rule covers them all
-  assert.match(fs.readFileSync(path.join(ROOT, 'home.js'), 'utf8'), /const SIGNUP_URL = '\/Aesthetic#signup'/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'home.js'), 'utf8'), /const SIGNUP_URL = '\/login#signup'/);
 });
 
 test('the chat logic file keeps no question sentence (they live in the script file); the page no longer draws Chief\'s placeholders or progress count (ONB-10)', () => {

@@ -31,14 +31,14 @@ test('landing v2 reuses the waitlist business types, with no default on the main
   // v2.15.11: the home page is the dark "Hire an AI team." landing with the chat composer and four plans
   assert.match(productHome, /<h1 id="hero-title">Hire an AI team\.<\/h1>/);
   assert.match(productHome, /<textarea id="prompt"/);
-  assert.match(productHome, /href="\/Aesthetic" class="hide-sm">Sign in/);
-  assert.match(productHome, /href="\/Aesthetic#signup" data-start class="btn-dark">Get started/);
+  assert.match(productHome, /href="\/login" class="hide-sm">Sign in/);
+  assert.match(productHome, /href="\/login#signup" data-start class="btn-dark">Get started/);
   assert.match(productHome, /href="\/api\/auth\/google\/start\?next=clinic"/);
   assert.match(productHome, /<meta name="theme-color" content="#140E0C">/); // UI-9: Molten
   const homeJs = read('home.js');
   for (const plan of ['Free', 'Standard', 'Pro', 'Enterprise']) assert.match(homeJs, new RegExp(`name: '${plan}'`));
   for (const agent of ['Front desk agent', 'Follow-up agent', 'Social media agent', 'Invoice agent']) assert.ok(homeJs.includes(agent), agent);
-  assert.match(homeJs, /SIGNUP_URL = '\/Aesthetic#signup'/);
+  assert.match(homeJs, /SIGNUP_URL = '\/login#signup'/);
   assert.match(homeJs, /sessionStorage\.setItem\('aidentify_intent'/);
   assert.doesNotMatch(homeJs, /https?:\/\//, 'sign-up stays on this site');
   const homeCss = read('home.css');

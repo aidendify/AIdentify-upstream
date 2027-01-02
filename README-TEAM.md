@@ -9,7 +9,7 @@ You need **Node.js 20 or newer** (https://nodejs.org → LTS → install with th
 3. Open a terminal in the AaaS folder: in File Explorer click the address bar, type `powershell`, press Enter.
 4. Run `npm install`  (once; takes a minute or two).
 5. Run `npm start`  and leave that window open.
-6. Open **http://localhost:3000/Aesthetic** in Chrome → **Create account** → then **Sign in**.
+6. Open **http://localhost:3000/login** in Chrome → **Create account** → then **Sign in**.
 
 Next time: open the terminal in the folder and run `npm start` again (steps 5–6).
 Stop it: click the terminal window and press **Ctrl + C**.

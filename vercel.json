@@ -60,6 +60,10 @@
       "destination": "/clinic.html"
     },
     {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
       "source": "/signup",
       "destination": "/clinic.html"
     },
@@ -175,13 +179,23 @@
   ],
   "redirects": [
     {
-      "source": "/login",
-      "destination": "/Aesthetic",
-      "permanent": false
+      "source": "/Aesthetic",
+      "destination": "/login",
+      "statusCode": 301
+    },
+    {
+      "source": "/Aesthetic/",
+      "destination": "/login",
+      "statusCode": 301
+    },
+    {
+      "source": "/Aesthetic.html",
+      "destination": "/login",
+      "statusCode": 301
     },
     {
       "source": "/signin",
-      "destination": "/Aesthetic",
+      "destination": "/login",
       "permanent": false
     },
     {
@@ -191,12 +205,12 @@
     },
     {
       "source": "/forgot-password",
-      "destination": "/Aesthetic#forgot",
+      "destination": "/login#forgot",
       "permanent": false
     },
     {
       "source": "/reset-password",
-      "destination": "/Aesthetic#forgot",
+      "destination": "/login#forgot",
       "permanent": false
     }
   ]

@@ -18,7 +18,7 @@ test('legal pages are served on production routes with no staging links', async 
       assert.doesNotMatch(html, /aidentify\.vercel\.app/i, path + ' must not reference staging');
     }
     for (const [from, expected] of [
-      ['/start', '/Aesthetic'],
+      ['/start', '/login'],
       ['/privacy-policy', '/privacy'],
       ['/delete-data', '/data-deletion'],
     ]) {

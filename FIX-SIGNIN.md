@@ -12,7 +12,7 @@ this computer has a different one. Every sign-in (email and Google) needs the da
    - If it asks for **"PostgreSQL admin password"**, type the password you chose when you installed PostgreSQL
      (user `postgres`). Letters show as `*`. Press Enter.
    - You should see: `✓ The app can log in to PostgreSQL now.` and `Done.`
-5. Run:  `npm start`  and open http://localhost:3000/Aesthetic — sign in works.
+5. Run:  `npm start`  and open http://localhost:3000/login — sign in works.
 
 ## If something still goes wrong
 - "PostgreSQL is not running": press Win + R, type `services.msc`, find `postgresql-x64-…`, click **Start**, then step 4 again.

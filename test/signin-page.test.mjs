@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, startServer } from './helpers.mjs';
 
-const EXE = ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env.BROWSER_EXECUTABLE].find((p) => p && fs.existsSync(p));
+const EXE = ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env.BROWSER_EXECUTABLE, '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
 let pw = null; try { pw = await import('playwright'); } catch { /* not installed */ }
 
 test('sign-in password has an accessible show/hide control', () => {
@@ -44,8 +44,9 @@ test('Sign in from the landing page (/app links) lands on the AaaS sign-in page,
     assert.equal((await s.api('/api/setup')).d.needed, true);
     // home page Sign in → /clinic sign-in
     await page.goto(s.base + '/'); await page.locator('.nav-links a', { hasText: 'Sign in' }).click();
-    await page.waitForSelector('form[data-act="auth"]'); assert.equal(new URL(page.url()).pathname, '/Aesthetic');
-    assert.match(await page.locator('.landing').innerText(), /Skin, hair and aesthetic clinic/);
+    await page.waitForSelector('form[data-act="auth"]'); assert.equal(new URL(page.url()).pathname, '/login');
+    assert.equal(await page.title(), 'Sign in | AIdentify');
+    assert.doesNotMatch(await page.locator('.landing .brand').innerText(), /Skin, hair and aesthetic clinic/);
     const password = page.locator('form[data-act="auth"] input[name="password"]');
     await password.fill('typed-password');
     await page.locator('[data-password-toggle]').click();

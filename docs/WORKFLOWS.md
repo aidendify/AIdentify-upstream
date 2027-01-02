@@ -69,7 +69,7 @@ You serve **patients**. A booking is a **visit**.
 Typical services: Check-up, Scaling and cleaning, Root canal treatment, Fillings, Teeth whitening. Typical patients to reach: Families nearby, Working professionals, Parents of school children.
 A useful first Skill: add one in **Skills** so every message follows your rule.
 
-### Skin, hair and aesthetic clinic (`/Aesthetic`)
+### Skin, hair and aesthetic clinic (`/demo/aesthetic`)
 You serve **clients**. A booking is a **consult**.
 
 | # | Step | What you do |

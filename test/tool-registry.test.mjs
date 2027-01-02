@@ -21,6 +21,7 @@ const CONFIGS = {
   'chief routine': { mode: 'routine' },
   'chief chat with funnel tool': { funnelTools: true },
   'custom agent chat': { agent: { id: 1, name: 'Desk', kind: 'custom', tools: [] } },
+  'crm agent chat': { agent: { id: 4, name: 'CRM Agent', kind: 'crm', tools: [] } },
   'research agent (browser)': { agent: { id: 2, name: 'Research Agent', kind: 'research', tools: [] } },
   'agent with sandbox + publish tools': { agent: { id: 3, name: 'Builder', kind: 'custom', tools: ['sandbox', 'publish'] }, env: { GITHUB_TOKEN: 'ghp_testtesttest' } },
   'chief with a mailbox': { env: { GMAIL_USER: 'a@example.com', GMAIL_APP_PASSWORD: 'x' } },

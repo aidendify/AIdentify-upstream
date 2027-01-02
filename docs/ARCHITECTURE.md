@@ -2,7 +2,7 @@
      source file's own header comment, so editing here is lost on the next run. Fix the file instead. -->
 # Architecture map
 
-111 server modules, 178 test files. Regenerate with `npm run map`.
+113 server modules, 179 test files. Regenerate with `npm run map`.
 
 ## How a request is served
 
@@ -51,6 +51,7 @@ Imported by the server **and** fetched by the pages (`/onboarding-rules.js`, `/a
 | `lib/xlsx-client.js` | 4 KB | 0 | Browser side: read the first sheet of an .xlsx file and hand back CSV text, so the CRM upload takes Excel files through the same preview and upload path as a CSV. An .xlsx is a zip of XML files; the browser unzips it (DecompressionStream)… |
 | `lib/wa-signup-client.js` | 3 KB | 0 | Browser side of WhatsApp Embedded Signup (served at /wa-signup.js, loaded by clinic.html and index.html). WASignup.run({ app_id, config_id }) opens Meta's popup and resolves { code, phone_number_id, waba_id, coexistence }. The page then… |
 | `lib/chief-mascot-client.js` | 20 KB | 0 | Chief's face (UI-15): the mascot as inline SVG, its poses, and the rule "what Chief is doing -> which pose". Served at /chief-mascot.js and loaded by clinic.html (owner app) and index.html (the Chief chat), so both draw the same Chief.… |
+| `lib/voice-input-client.js` | 14 KB | 0 | Browser-side voice dictation for the Chief / Workplace chat (index.html, /voice-input.js). |
 | `lib/home-meerkats-client.js` | 15 KB | 0 | The meerkat crew on the home page (UI-16): seven vector meerkats that sit together on the hero's horizon, blink at random and look around at random, while only the lead follows the cursor. Served at /home-meerkats.js and loaded by… |
 
 ### Platform
@@ -106,6 +107,7 @@ The agent side behind `index.html` (`/app`): what an agent is, what it may do, a
 | --- | --- | --- | --- |
 | `lib/cos.js` | 31 KB | 4 | Learning Chief of Staff (v2.2, pillar 4). Once a week, on the same routines tick as workflows, each account's own timeline, tracking, workflow runs and approvals are read and turned into 3–5 plain-English suggestions. Apply creates a draft… |
 | `lib/orchestrator.js` | 59 KB | 9 | AaaS orchestrator: turns any agent — built-in or one the customer just created — into a working assistant. Each agent runs a tool loop (lib/llm.js) with: search_my_data the agent's saved knowledge, run results and records (+ memories)… |
+| `lib/voice.js` | 8 KB | 1 | Voice dictation for the Chief / Workplace chat: validates audio, limits requests per workspace and sets the reply language. |
 | `lib/workflows.js` | 60 KB | 10 | Plain-English workflows (v2.1, pillar 3). A customer describes a workflow in a sentence. The existing AI path (OpenRouter, or mock when AI_PROVIDER=mock and AI_MOCK=on) turns it into a trigger plus steps. The customer reads that back in… |
 | `lib/playbooks.js` | 20 KB | 2 | Agent Playbooks (v2.2, pillar 5). A playbook is a snapshot of workflows, agent prompts, pipeline stages, custom fields and email templates. It never includes contacts or secrets. Installing shows a preview first. Nothing is enabled, sent,… |
 | `lib/factory.js` | 29 KB | 1 | Factory tools for agents whose `tools` list includes them (set in the Groups tab → Agents table). sandbox project_files / read_file / write_file / run_command, all inside data/projects/<project>/. Commands run in a bubblewrap sandbox (no… |
@@ -262,6 +264,7 @@ Names like `v2151` are historical — the description is what the file actually 
 | `chief-opendot.test.mjs` | 2 | Chief works like open-dot: owner rules (allow / ask / never), "Always allow" on a card, question options, skills, and Connect cards. A fake Composio API stands in for the real one. |
 | `chief-outreach.test.mjs` | 6 | BOT-FLOW: the owner does the CRM upload and the message flow by talking to Chief. Chief reads the attached list, asks whether the people agreed to be messaged, adds them only after a yes, then writes the wording itself and QUEUES one… |
 | `chief-scope.test.mjs` | 3 | CHIEF-1.1: Chief and its agents only help with the business and the app. The mock AI hands the real system prompt back ([[mock:echo_system]]), so these tests read what a model would be told: Chief (/api/workplace/chat), one agent's own… |
+| `voice-input.test.mjs` | 11 | Voice input: transcription endpoint, model fallbacks, workspace isolation, limits and credit charging, with mocked providers. |
 | `clinic-bot.test.mjs` | 4 | Bot Mode reuses the existing workplace chat. The demo-key continue exists only when CLINIC_DEMO_PLATFORM_KEY=1. |
 | `clinic-byok.test.mjs` | 3 | Clinic bring-your-own AI key. The key is the account key in lib/aikeys.js. A clinic agent call sends that key and not the platform key. |
 | `clinic-connector.test.mjs` | 3 | Eka.care adapter, generic webhook, visit-kit answers, and the health check. |

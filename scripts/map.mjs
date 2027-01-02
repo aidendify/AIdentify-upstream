@@ -13,13 +13,13 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 // Keep a module in the area whose feature it serves; shared infrastructure goes in platform.
 const AREAS = [
   ['shared', 'Shared with the browser', 'Imported by the server **and** fetched by the pages (`/onboarding-rules.js`, `/agent-catalog.js`, `/xlsx-reader.js`, `/wa-signup.js`, `/chief-mascot.js`, `/home-meerkats.js`). These must stay browser-safe: no `node:` imports, ever.',
-    ['onboarding-rules', 'agent-catalog', 'xlsx-client', 'wa-signup-client', 'chief-mascot-client', 'home-meerkats-client']],
+    ['onboarding-rules', 'agent-catalog', 'xlsx-client', 'wa-signup-client', 'chief-mascot-client', 'voice-input-client', 'home-meerkats-client']],
   ['platform', 'Platform', 'Storage, tenancy, auth, settings, logging and the HTTP layer. Imported from everywhere.',
     ['backend', 'db', 'tenancy', 'text', 'bin', 'obs', 'logbuf', 'crash-guard', 'placeholders', 'settings', 'settings-api', 'platform', 'platform-sql', 'aikeys', 'authx', 'pwreset', 'llm', 'public', 'web']],
   ['owner', 'Owner app (the SMB product)', 'Everything behind `clinic.html`, served at `/clinic`, `/Marketing`, `/Realestate`, … One layout; only the pack changes.',
     ['clinic', 'clinic-packs', 'clinic-payments', 'clinic-visit', 'clinic-whatsapp', 'onboarding-chat', 'onboarding-script', 'flow', 'flow-realestate', 'festivals', 'frontdesk', 'campaigns']],
   ['chief', 'Chief / Workplace / Bot Mode', 'The agent side behind `index.html` (`/app`): what an agent is, what it may do, and how it runs.',
-    ['cos', 'orchestrator', 'workflows', 'playbooks', 'factory', 'skills', 'rules', 'intent', 'freech']],
+    ['cos', 'orchestrator', 'voice', 'workflows', 'playbooks', 'factory', 'skills', 'rules', 'intent', 'freech']],
   ['tools', "Chief's tools (`lib/tools/`)", 'One tool per file, split out of `lib/orchestrator.js`. `tools/registry.js` is the one place that knows every tool a run can use; `risk` on each tool is what makes the approval rule testable.',
     ['tools/registry', 'tools/util', 'tools/apps', 'tools/browser', 'tools/comms', 'tools/connect', 'tools/control', 'tools/customers', 'tools/delegate', 'tools/inbox', 'tools/marketing', 'tools/memory', 'tools/skills', 'tools/social', 'tools/web']],
   ['comms', 'Conversations', 'Messages in and out: inbox, email, WhatsApp, Slack, and the per-customer history.',

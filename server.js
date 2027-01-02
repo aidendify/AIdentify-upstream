@@ -161,6 +161,9 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/home-meerkats.js') { // the meerkat crew on the home page (one script tag in home.html)
       return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'home-meerkats-client.js')), 'text/javascript; charset=utf-8');
     }
+    if (req.method === 'GET' && url.pathname === '/voice-input.js') { // voice dictation in the Chief / Workplace chat
+      return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'voice-input-client.js')), 'text/javascript; charset=utf-8');
+    }
     if (req.method === 'GET' && url.pathname === '/chief-mascot.js') { // Chief's face and poses, drawn the same in the owner app and the Chief chat
       return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'chief-mascot-client.js')), 'text/javascript; charset=utf-8');
     }
@@ -222,7 +225,7 @@ async function serve(req, res) {
       if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     }
     if (url.pathname.startsWith('/p/') || url.pathname.startsWith('/t/') || url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/f/') || url.pathname.startsWith('/api/')) {
-      const body = req.method === 'GET' || req.method === 'HEAD' ? '' : await readBody(req, url.pathname === '/api/ai' ? 65536 : url.pathname === '/api/media/upload' ? 18 * 1024 * 1024 : 4 * 1024 * 1024);
+      const body = req.method === 'GET' || req.method === 'HEAD' ? '' : await readBody(req, url.pathname === '/api/ai' ? 65536 : url.pathname === '/api/media/upload' ? 18 * 1024 * 1024 : url.pathname === '/api/workplace/transcribe' ? 3 * 1024 * 1024 : 4 * 1024 * 1024);
       if (url.pathname === '/api/health') {
         const out = await handle({ method: 'GET', pathname: '/api/health', headers: req.headers, ip });
         return send(res, 200, { ...out, ai: Boolean(process.env.ANTHROPIC_API_KEY || process.env.OPENROUTER_API_KEY || process.env.XAI_API_KEY) || mockOn(), aiMock: mockOn() || undefined });
